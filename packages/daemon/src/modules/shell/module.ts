@@ -341,7 +341,14 @@ export class ShellModule implements Module<"shell"> {
   /** @internal used by methods.ts */
   environment(extra: Record<string, string> | undefined): Record<string, string> {
     const env: Record<string, string> = {}
-    for (const [k, v] of Object.entries(this.options.baseEnv ?? process.env)) if (v !== undefined) env[k] = v
+    for (const [k, v] of Object.entries(this.options.baseEnv ?? process.env)) {
+      // The client starts this daemon with BUN_BE_BUN=1 so the opencode binary (a Bun
+      // single-file executable) runs the daemon script as plain Bun. That variable is for
+      // this process alone: leaked into a shell it makes any nested `opencode` run as bare
+      // Bun CLI instead of the embedded app.
+      if (k === "BUN_BE_BUN") continue
+      if (v !== undefined) env[k] = v
+    }
     env.TERM ??= "xterm-256color"
     env.COLORTERM ??= "truecolor"
     Object.assign(env, extra)
