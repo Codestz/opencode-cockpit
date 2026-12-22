@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Shells no longer inherit `BUN_BE_BUN` from the daemon.** The client starts cockpitd with
+  `BUN_BE_BUN=1` so the `opencode` binary runs the daemon script as plain Bun, and the daemon
+  copied that variable into every PTY child. Any `opencode` invoked from a cockpit shell then
+  answered as bare Bun CLI — `--version` printed the Bun runtime version, `--help` Bun's help —
+  which broke every tool that shells out to `opencode` from a panel. The variable is now dropped
+  when the child environment is built; the daemon itself is unaffected, as it receives the
+  variable directly at spawn time.
+
 ## [0.11.2] - 2026-10-31
 
 ### Fixed
